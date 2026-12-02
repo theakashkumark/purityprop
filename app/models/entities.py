@@ -16,9 +16,11 @@ class Expense:
         """Calculate the annual amount of the expense based on its frequency."""
         if self.frequency == 'monthly':
             return self.amount * 12
-        else:
+        elif self.frequency == 'yearly':
             return self.amount  # Assuming yearly if not monthly
-
+        else:
+            raise ValueError("Frequency must be 'monthly' or 'yearly'")
+        
 @dataclass
 class PropertyInput:
     property_type: str
@@ -41,4 +43,3 @@ class YieldResult:
     annual_net_yield: Decimal
     included_expenses: tuple[Expense, ...] # Expenses included in the yield calculation
     excluded_expenses: tuple[Expense, ...] # Expenses excluded from the yield calculation
-    formulas: dict[str, str] # A dictionary to hold the formulas used for calculations

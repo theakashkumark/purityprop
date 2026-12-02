@@ -1,5 +1,5 @@
 # TODO: input checks (price > 0, rent >= 0, ...)
-from .models import Expense
+from ..models.entities import Expense
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -8,13 +8,12 @@ PROPERTY_TYPES = {"Apartment", "House", "Villa", "Plot", "Commercial", "Other"}
 FREQUENCIES = {"monthly", "yearly"}
 
 class ValidationError(Exception):
-
     def __init__(self, errors: dict[str, str]):
         self.errors = errors
         super().__init__("; ".join(f"{k}:{v}" for k,v in errors.items()))
 
 def parse_text(value, field, errors, allowed=None):
-    text = str(value or "").strip()
+    text = str(value if value is not None else "").strip()
     
     if not text:
         errors[field] = "Required."
@@ -36,6 +35,9 @@ def parse_decimal(value, field, errors, must_be_positive=False):
         return None
     if must_be_positive and number <= 0:
         errors[field] = "Must be a positive number and greater than zero."
+        return None
+    if not number.is_finite():
+        errors[field] = "Enter a finite number."
         return None
     return number
 
