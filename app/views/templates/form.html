@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% macro field(label, name, type="text", hint="") %}
+  <label>{{ label }}
+    <input type="{{ type }}" name="{{ name }}" value="{{ values.get(name, '') }}"
+           class="{{ 'invalid' if errors.get(name) }}">
+    {% if hint %}<small>{{ hint }}</small>{% endif %}
+    {% if errors.get(name) %}<span class="err">{{ errors[name] }}</span>{% endif %}
+  </label>
+{% endmacro %}
+
+{% macro expense_row(i, e) %}
+  <div class="expense-row">
+    <input name="exp-{{ i }}-name" placeholder="Name (e.g. Maintenance)" value="{{ e.get('name', '') }}"
+           class="{{ 'invalid' if errors.get('expenses[' ~ i ~ '].name') }}">
+    <input name="exp-{{ i }}-amount" placeholder="Amount" value="{{ e.get('amount', '') }}"
+           class="{{ 'invalid' if errors.get('expenses[' ~ i ~ '].amount') }}">
+    <select name="exp-{{ i }}-frequency">
+      <option value="monthly" {{ 'selected' if e.get('frequency') == 'monthly' }}>Monthly</option>
+      <option value="yearly" {{ 'selected' if e.get('frequency', 'yearly') == 'yearly' }}>Yearly</option>
+    </select>
+    <label class="inline"><input type="checkbox" class="opt" name="exp-{{ i }}-optional"
+           {{ 'checked' if e.get('is_optional') }}> Optional</label>
+    <label class="inline"><input type="checkbox" class="inc" name="exp-{{ i }}-included"
+           {{ 'checked' if e.get('included', True) }}> Include</label>
+    <button type="button" class="remove" title="Remove">&times;</button>
+    {% for key in ['name', 'amount', 'frequency'] %}
+      {% if errors.get('expenses[' ~ i ~ '].' ~ key) %}
+        <span class="err">{{ key }}: {{ errors['expenses[' ~ i ~ '].' ~ key] }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<h1>Property Investment &amp; Rental Yield</h1>
+<p class="note">Everything you enter is your own assumption, not a confirmed fact.
+  <a href="{{ url_for('main.index', demo=1) }}">Load demo data</a></p>
+
+{% if values.is_demo %}<div class="demo">Demo / sample values - not real market data.</div>{% endif %}
+{% if errors %}<div class="error-box">Please fix the highlighted fields.</div>{% endif %}
+
+<form method="post">
+  {% if values.is_demo %}<input type="hidden" name="is_demo" value="1">{% endif %}
+
+  <fieldset>
+    <legend>Property</legend>
+    <label>Property type
+      <select name="property_type" class="{{ 'invalid' if errors.get('property_type') }}">
+        <option value="">Select...</option>
+        {% for t in property_types %}
+          <option value="{{ t }}" {{ 'selected' if values.get('property_type') == t }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('property_type') %}<span class="err">{{ errors['property_type'] }}</span>{% endif %}
+    </label>
+    {{ field("Locality", "locality") }}
+    {{ field("Purchase price (₹)", "purchase_price", hint="e.g. 50,00,000") }}
+    {{ field("Area (sq ft)", "area_sqft", hint="e.g. 1,000") }}
+    {{ field("Purchase date", "purchase_date", type="date") }}
+    <label class="inline"><input type="checkbox" name="date_is_planned"
+           {{ 'checked' if values.get('date_is_planned') }}> This is a planned date</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Rental income (your estimate)</legend>
+    {{ field("Expected monthly rent (₹)", "monthly_rent", hint="e.g. 10,000") }}
+  </fieldset>
+
+  <fieldset>
+    <legend>Recurring expenses (your estimates)</legend>
+    <div id="expenses">
+      {% for e in values.get('expenses', []) %}
+        {{ expense_row(loop.index0, e) }}
+      {% endfor %}
+    </div>
+    <button type="button" id="add-expense">+ Add expense</button>
+    <small>Tick "Optional" for expenses you may or may not pay; "Include" decides whether an optional expense counts.</small>
+  </fieldset>
+
+  <button type="submit" class="primary">Calculate</button>
+</form>
+
+<template id="row-template">{{ expense_row('__i__', {}) }}</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const list = document.getElementById("expenses");
+  const tpl = document.getElementById("row-template").innerHTML;
+  let next = list.children.length;
+
+  function sync(row) {                       
+    const opt = row.querySelector(".opt"), 
+    inc = row.querySelector(".inc");
+    inc.disabled = !opt.checked;
+  }
+  function wire(row) {
+    row.querySelector(".opt").addEventListener("change", () => sync(row));
+    row.querySelector(".remove").addEventListener("click", () => row.remove());
+    sync(row);
+  }
+
+  document.getElementById("add-expense").addEventListener("click", () => {
+    list.insertAdjacentHTML("beforeend", tpl.replaceAll("__i__", next++));
+    wire(list.lastElementChild);
+  });
+  [...list.children].forEach(wire);
+</script>
+{% endblock %}

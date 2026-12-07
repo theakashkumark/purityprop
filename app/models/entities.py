@@ -24,7 +24,7 @@ class Expense:
 @dataclass
 class PropertyInput:
     property_type: str
-    location: str
+    locality: str
     purchase_price: Decimal
     area_sqft: Decimal
     purchase_date: date

@@ -46,7 +46,7 @@ def describe_formulas(r: YieldResult) -> dict[str, str]:
             f"{format_currency(r.annual_gross_income)} − {format_currency(r.annual_expenses)} "
             f"= {format_currency(r.annual_net_income)}"
         ),
-        "net_yield": (
+        "annual_net_yield": (
             f"Net yield = annual net income ÷ purchase price × 100 = "
             f"{format_currency(r.annual_net_income)} ÷ {price} × 100 = {format_percent(r.annual_net_yield)}"
         ),

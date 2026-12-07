@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Investment Summary</h1>
+{% if raw.is_demo %}<div class="demo">Demo / sample values - not real market data.</div>{% endif %}
+
+<div class="actions no-print">
+  <a href="{{ url_for('main.index') }}">&larr; Edit inputs</a>
+  <button onclick="window.print()">Print</button>
+  <a class="btn" href="{{ url_for('main.report_pdf') }}">Download PDF</a>
+</div>
+
+<section>
+  <h2>Property details <small>(user-entered)</small></h2>
+  <table>
+    <tr><th>Type</th><td>{{ prop.property_type }}</td></tr>
+    <tr><th>Locality</th><td>{{ prop.locality }}</td></tr>
+    <tr><th>Purchase price</th><td>{{ prop.purchase_price|inr }}</td></tr>
+    <tr><th>Area</th><td>{{ prop.area_sqft }} sq ft</td></tr>
+    <tr><th>{{ 'Planned purchase date' if prop.date_is_planned else 'Purchase date' }}</th>
+        <td>{{ prop.purchase_date }}</td></tr>
+    <tr><th>Expected monthly rent</th><td>{{ prop.monthly_rent|inr }}</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Recurring expenses <small>(user-entered)</small></h2>
+  {% if prop.expenses %}
+  <table>
+    <tr><th>Expense</th><th>Entered</th><th>Per year</th><th>Status</th></tr>
+    {% for e in prop.expenses %}
+    <tr class="{{ 'excluded' if e in r.excluded_expenses }}">
+      <td>{{ e.name }}</td>
+      <td>{{ e.amount|inr }} {{ e.frequency }}</td>
+      <td>{{ e.annual_amount|inr }}</td>
+      <td>{% if e in r.excluded_expenses %}Optional - excluded
+          {% elif e.is_optional %}Optional - included{% else %}Included{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No expenses entered.</p>{% endif %}
+</section>
+
+<section class="cards">
+  <div class="card gross">
+    <h3>Gross (before expenses)</h3>
+    <p class="big">{{ r.annual_gross_yield|pct }}</p>
+    <p>Annual gross income: {{ r.annual_gross_income|inr }}</p>
+  </div>
+  <div class="card net">
+    <h3>Net (after expenses)</h3>
+    <p class="big">{{ r.annual_net_yield|pct }}</p>
+    <p>Annual expenses: {{ r.annual_expenses|inr }}</p>
+    <p>Annual net income: {{ r.annual_net_income|inr }}</p>
+  </div>
+</section>
+
+<section>
+  <h2>Gross vs net yield</h2>
+  <div class="chart-box short"><canvas id="yieldChart"></canvas></div>
+</section>
+
+<section>
+  <h2>Where the annual expenses go</h2>
+  {% if charts.expenses.data %}
+    <div class="chart-box tall"><canvas id="expenseChart"></canvas></div>
+    <p class="note">Total counted expenses: {{ r.annual_expenses|inr }} per year.</p>
+  {% else %}
+    <p>No expenses are being counted, so there is nothing to chart.</p>
+  {% endif %}
+</section>
+
+<div id="chart-data" data-charts='{{ charts|tojson }}'></div>
+
+<section>
+  <h2>Formulas</h2>
+  <p><strong>Calculation period:</strong> {{ calc_period }}</p>
+  <ul class="formulas">
+    {% for line in formulas.values() %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+  <p><strong>Gross</strong> includes only rent. <strong>Net</strong> also subtracts the recurring
+     expenses marked "included" above.</p>
+</section>
+
+<section>
+  <h2>Assumptions and limitations</h2>
+  <p><strong>{{ disclaimer }}</strong></p>
+  <ul>{% for item in limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const charts = JSON.parse(document.getElementById("chart-data").dataset.charts);
+
+  new Chart(document.getElementById("yieldChart"), {
+    type: "bar",
+    data: {
+      labels: charts.yields.labels,
+      datasets: [{ data: charts.yields.data, backgroundColor: charts.yields.colors }]
+    },
+    options: {
+      indexAxis: "y",                     // this one line makes the bars horizontal
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => c.parsed.x.toFixed(2) + "% of purchase price per year" } }
+      },
+      scales: { x: { beginAtZero: true, title: { display: true, text: "Yield (% per year)" } } }
+    }
+  });
+
+  const donut = document.getElementById("expenseChart");
+  if (donut) {
+    const total = charts.expenses.data.reduce((a, b) => a + b, 0);
+    new Chart(donut, {
+      type: "doughnut",
+      data: {
+        labels: charts.expenses.labels,
+        datasets: [{ data: charts.expenses.data, backgroundColor: charts.expenses.colors }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        cutout: "60%",                    // the donut hole; 0% would make a plain pie
+        plugins: {
+          legend: { position: "right" },
+          tooltip: { callbacks: { label: c => (c.parsed / total * 100).toFixed(1) + "% of expenses" } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

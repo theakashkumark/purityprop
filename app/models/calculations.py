@@ -16,7 +16,7 @@ def calculate(property_input: PropertyInput) -> YieldResult:
     net_annual_income = gross_annual_income - expenses
 
     gross_yield = (gross_annual_income / property_input.purchase_price) * 100
-    net_yield = (net_annual_income / property_input.purchase_price) * 100
+    annual_net_yield = (net_annual_income / property_input.purchase_price) * 100
 
     return YieldResult(
         monthly_rent = property_input.monthly_rent,
@@ -25,7 +25,7 @@ def calculate(property_input: PropertyInput) -> YieldResult:
         annual_expenses = expenses,
         annual_net_income = net_annual_income,
         annual_gross_yield = gross_yield,
-        annual_net_yield = net_yield,
+        annual_net_yield = annual_net_yield,
         included_expenses = tuple(included_expenses),
         excluded_expenses = tuple(exluded_expenses),
     )

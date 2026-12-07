@@ -7,7 +7,7 @@ from app.views.formatters import describe_formulas
 
 raw = {
     "property_type": "Apartment",
-    "location": "Chennai",
+    "locality": "Chennai",
     "purchase_price": "50,00,00",
     "area_sqft": "1000",
     "purchase_date": "2027-01-15",

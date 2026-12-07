@@ -10,9 +10,9 @@ def build_property_input(data: dict) -> PropertyInput:
         errors, PROPERTY_TYPES
     )
 
-    location = parse_text(
-        data.get("location"), 
-        "location", 
+    locality = parse_text(
+        data.get("locality"), 
+        "locality", 
         errors
     )
 
@@ -58,7 +58,7 @@ def build_property_input(data: dict) -> PropertyInput:
 
     return PropertyInput(
         property_type=property_type,
-        location=location,
+        locality=locality,
         purchase_price=purchase_price,
         area_sqft=area_sqft,
         purchase_date=purchase_date,
