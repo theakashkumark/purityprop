@@ -17,6 +17,7 @@ def yield_bar(r: YieldResult) -> dict:
 def expense_donut(r: YieldResult) -> dict:
     """Donut: share of each counted expense in the annual total."""
     items = [e for e in r.included_expenses if e.annual_amount > 0]
+    items.sort(key=lambda e: e.annual_amount, reverse=True)
     return {
         "labels": [f"{e.name} ({format_currency(e.annual_amount)})" for e in items],
         "data": [float(e.annual_amount) for e in items],

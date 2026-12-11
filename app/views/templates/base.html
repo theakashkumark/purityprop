@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <nav class="no-print">
+    <a href="{{ url_for('main.index') }}">New analysis</a>
+    <a href="{{ url_for('main.records') }}">Saved records</a>
+  </nav>
   <main>{% block content %}{% endblock %}</main>
   {% block scripts %}{% endblock %}
 </body>

@@ -33,11 +33,11 @@ def parse_decimal(value, field, errors, must_be_positive=False):
     except InvalidOperation:
         errors[field] = "Enter a valid number."
         return None
+    if not number.is_finite():
+            errors[field] = "Enter a finite number."
+            return None
     if must_be_positive and number <= 0:
         errors[field] = "Must be a positive number and greater than zero."
-        return None
-    if not number.is_finite():
-        errors[field] = "Enter a finite number."
         return None
     return number
 

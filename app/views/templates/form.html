@@ -20,7 +20,7 @@
       <option value="yearly" {{ 'selected' if e.get('frequency', 'yearly') == 'yearly' }}>Yearly</option>
     </select>
     <label class="inline"><input type="checkbox" class="opt" name="exp-{{ i }}-optional"
-           {{ 'checked' if e.get('is_optional') }}> Optional</label>
+           {{ 'checked' if e.get('optional') }}> Optional</label>
     <label class="inline"><input type="checkbox" class="inc" name="exp-{{ i }}-included"
            {{ 'checked' if e.get('included', True) }}> Include</label>
     <button type="button" class="remove" title="Remove">&times;</button>
@@ -37,11 +37,12 @@
 <p class="note">Everything you enter is your own assumption, not a confirmed fact.
   <a href="{{ url_for('main.index', demo=1) }}">Load demo data</a></p>
 
-{% if values.is_demo %}<div class="demo">Demo / sample values - not real market data.</div>{% endif %}
+{% if demo %}<div class="demo">Demo / sample values - not real market data.</div>{% endif %}
+{% if values.edit_id %}<div class="demo">Editing record #{{ values.edit_id }}. Submitting will update it.</div>{% endif %}
 {% if errors %}<div class="error-box">Please fix the highlighted fields.</div>{% endif %}
 
-<form method="post">
-  {% if values.is_demo %}<input type="hidden" name="is_demo" value="1">{% endif %}
+<form method="post" action="{{ url_for('main.index') }}">
+  {% if values.edit_id %}<input type="hidden" name="edit_id" value="{{ values.edit_id }}">{% endif %}
 
   <fieldset>
     <legend>Property</legend>
@@ -78,7 +79,7 @@
     <small>Tick "Optional" for expenses you may or may not pay; "Include" decides whether an optional expense counts.</small>
   </fieldset>
 
-  <button type="submit" class="primary">Calculate</button>
+    <button type="submit" class="primary">{% if values.edit_id %}Update{% else %}Calculate &amp; save{% endif %}</button>
 </form>
 
 <template id="row-template">{{ expense_row('__i__', {}) }}</template>

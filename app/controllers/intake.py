@@ -49,7 +49,7 @@ def build_property_input(data: dict) -> PropertyInput:
 
     expenses = []
     for i,item in enumerate(data.get("expenses") or []):
-        expense = parse_expense(item, i+1, errors)
+        expense = parse_expense(item, i, errors)
         if expense is not None:
             expenses.append(expense)
 

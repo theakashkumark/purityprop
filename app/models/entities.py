@@ -13,7 +13,6 @@ class Expense:
 
     @property
     def annual_amount(self) -> Decimal:
-        """Calculate the annual amount of the expense based on its frequency."""
         if self.frequency == 'monthly':
             return self.amount * 12
         elif self.frequency == 'yearly':

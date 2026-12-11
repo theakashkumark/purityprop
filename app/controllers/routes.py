@@ -1,8 +1,11 @@
 import re
 
-from flask import Blueprint, Response, session, render_template, redirect, url_for, request
+from flask import Blueprint, Response, abort, current_app, g, render_template, redirect, url_for, request
 
 from ..models.calculations import  calculate
+from ..models.database import (
+    connect, get_analysis, list_analysis, save_analysis, update_analysis
+)
 from ..views.contents import CALC_PERIOD, DISCLAIMER, LIMITATIONS
 from ..views.formatters import describe_formulas
 from ..views.pdf import build_pdf
@@ -33,6 +36,20 @@ DEMO = {
     ],
 }
 
+def get_db():
+    if "db" not in g:
+        g.db = connect(current_app.config["DATABASE"])
+    return g.db
+
+def close_db(exc=None):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close
+
+def parse_edit_id(text):
+    text = (text or "").strip()
+    return int(text) if text.isdigit() else None
+
 def parse_form(form) -> dict:
     indices = sorted({int(m.group(1)) for key in form if (m := re.match(r"exp-(\d+)-", key))})
     expenses = []
@@ -45,11 +62,12 @@ def parse_form(form) -> dict:
         expenses.append({
             "name": name,
             "amount": amount,
-            "frequence": form.get("exp-{i}-frequency","yearly"),
-            "optional": optional,
+            "frequency": form.get(f"exp-{i}-frequency","yearly"),
+            "is_optional": optional,
             "included": f"exp-{i}-included" in form if optional else True
         }) 
     return {
+        "edit_id": parse_edit_id(form.get("edit_id")),
         "property_type": form.get("property_type",""),
         "locality": form.get("locality",""),
         "purchase_price": form.get("purchase_price",""),
@@ -61,52 +79,85 @@ def parse_form(form) -> dict:
         "expenses": expenses
     }
 
-def load_analysis():
-    raw = session.get("raw")
-    if not raw:
-        return None
-    prop = build_property_input(raw)
-    return raw, prop, calculate(prop)
+def to_form_values(prop, meta) -> dict:
+    return {
+        "edit_id": meta["id"],
+        "property_type": prop.property_type,
+        "locality": prop.locality,
+        "purchase_price": str(prop.purchase_price),
+        "area_sqft": str(prop.area_sqft),
+        "purchase_date": prop.purchase_date.isoformat(),
+        "date_is_planned": prop.date_is_planned,
+        "monthly_rent": str(prop.monthly_rent),
+        "expenses": [
+            {"name": e.name, "amount": str(e.amount), "frequency": e.frequency,
+             "is_optional": e.is_optional, "included": e.included}
+            for e in prop.expenses
+        ],
+    }
+
+def render_form(values, errors=None, demo=False):
+    return render_template(
+        "form.html", values=values, errors=errors or {},
+        property_types=sorted(PROPERTY_TYPES), demo=demo
+    )
+
+def load_or_404(analysis_id):
+    found = get_analysis(get_db(), analysis_id)
+    if not found:
+        abort(404)
+    return found
 
 @bp.route("/", methods = ["GET", "POST"])
 def index():
     if request.method == "POST":
         raw = parse_form(request.form)
         try:
-            build_property_input(raw)
+            prop = build_property_input(raw)
         except ValidationError as e:
-            return render_template("form.html", values=raw, errors=e.errors, property_types=PROPERTY_TYPES)
+            return render_form(raw, e.errors)
 
-        session["raw"] = raw
-        return redirect(url_for("main.results"))
+        result = calculate(prop)
+        db = get_db()
+
+        if raw["edit_id"] is not None:
+            if not update_analysis(db, raw["edit_id"], prop, result):
+                abort(404)
+            analysis_id = raw["edit_id"]
+        else:
+            analysis_id = save_analysis(db, prop, result) 
+        return redirect(url_for("main.view", analysis_id=analysis_id))
 
     values = DEMO if request.args.get("demo")  else {"expenses": []}
-    return render_template("form.html", values=values, errors={}, property_types=sorted(PROPERTY_TYPES)) 
+    return render_form(values) 
 
-@bp.route("/results")
-def results():
-    loaded = load_analysis()
+@bp.route("/records")
+def records():
+    return render_template("records.html", analyses=list_analysis(get_db()))
 
-    if not loaded:
-        return redirect(url_for("main.index"))
-    raw, prop, results = loaded
 
+@bp.route("/analysis/<int:analysis_id>")
+def view(analysis_id):
+    prop, meta = load_or_404(analysis_id)
+    results = calculate(prop)
     return render_template(
-        "results.html",  raw=raw, prop=prop, r=results,
+        "results.html",  meta=meta, prop=prop, r=results,
         formulas=describe_formulas(results),
         charts=build_charts(results),
         calc_period=CALC_PERIOD, disclaimer=DISCLAIMER, limitations = LIMITATIONS
     )
 
-@bp.route("/report.pdf")
-def report_pdf():
-    loaded = load_analysis()
-    if loaded is None:
-        return redirect(url_for("main.index"))
-    raw, prop, results = loaded
-    pdf_bytes = build_pdf(prop, results, is_demo= raw.get("is_demo", False))
+@bp.route("/analysis/<int:analysis_id>/edit")
+def edit(analysis_id):
+    prop, meta = load_or_404(analysis_id)
+    return render_form(to_form_values(prop, meta))
+
+@bp.route("/analysis/<int:analysis_id>/report.pdf")
+def report_pdf(analysis_id):
+    prop, _ = load_or_404(analysis_id)
+    pdf_bytes = build_pdf(prop, calculate(prop))
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
-        headers={"Content-Disposition": "attachment; filename=investment_summary.pdf"}
+        headers={"Content-Disposition": f"attachment; filename=investment_summary_{analysis_id}.pdf"}
     )

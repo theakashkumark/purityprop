@@ -1,9 +1,11 @@
 # TODO: Indian number formatting and percentage rounding
 
 from decimal import Decimal, ROUND_HALF_UP
+from datetime import datetime, timedelta, timezone
 from ..models.entities import YieldResult 
 
 TWO_PLACES = Decimal("0.01")
+IST = timezone(timedelta(hours=5, minutes=30))
 
 def round_2dp(value: Decimal) -> Decimal:
     """Round a Decimal value to 2 decimal places."""
@@ -51,3 +53,6 @@ def describe_formulas(r: YieldResult) -> dict[str, str]:
             f"{format_currency(r.annual_net_income)} ÷ {price} × 100 = {format_percent(r.annual_net_yield)}"
         ),
     }
+
+def format_timestamp(iso_text: str) ->str:
+    return datetime.fromisoformat(iso_text).astimezone(IST).strftime("%d %b %Y, %I:%M %p")

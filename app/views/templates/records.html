@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Saved records</h1>
+
+{% if analyses %}
+<section>
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>#</th><th>Last saved</th><th>Locality</th><th>Type</th>
+      <th>Price</th><th>Rent / month</th><th>Gross</th><th>Net</th><th></th>
+    </tr>
+    {% for a in analyses %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>{{ a.updated_at|when }}</td>
+      <td>{{ a.locality }}</td>
+      <td>{{ a.property_type }}</td>
+      <td>{{ a.purchase_price|inr }}</td>
+      <td>{{ a.monthly_rent|inr }}</td>
+      <td>{{ a.annual_gross_yield|pct }}</td>
+      <td>{{ a.annual_net_yield|pct }}</td>
+      <td class="row-actions">
+        <a href="{{ url_for('main.view', analysis_id=a.id) }}">View</a>
+        <a href="{{ url_for('main.edit', analysis_id=a.id) }}">Edit</a>
+        <a href="{{ url_for('main.report_pdf', analysis_id=a.id) }}">PDF</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% else %}
+<section>
+  <p>Nothing saved yet. <a href="{{ url_for('main.index') }}">Create your first analysis</a>
+     or <a href="{{ url_for('main.index', demo=1) }}">load the demo data</a>.</p>
+</section>
+{% endif %}
+{% endblock %}
