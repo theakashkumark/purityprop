@@ -6,10 +6,10 @@
   <title>PurityProp - Rental Yield Analysis</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <nav class="no-print">
-    <a href="{{ url_for('main.index') }}">New analysis</a>
-    <a href="{{ url_for('main.records') }}">Saved records</a>
+    <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.index' %}class="active"{% endif %}>New analysis</a>
+    <a href="{{ url_for('main.records') }}" {% if request.endpoint == 'main.records' %}class="active"{% endif %}>Saved records</a>
   </nav>
   <main>{% block content %}{% endblock %}</main>
   {% block scripts %}{% endblock %}

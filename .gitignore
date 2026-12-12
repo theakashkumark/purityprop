@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
-data/analyses.db
+data/purityprop.db
 .pytest_cache/
-pipeline.txt/
-checkdb.py/
+checkdb.py
+docs/

@@ -4,8 +4,6 @@
 <p class="note">Record #{{ meta.id }} &middot; saved {{ meta.created_at|when }}{% if meta.updated_at != meta.created_at %} &middot; updated {{ meta.updated_at|when }}{% endif %}</p>
 
 <div class="actions no-print">
-  <a href="{{ url_for('main.records') }}">&larr; Saved records</a>
-  <a href="{{ url_for('main.edit', analysis_id=meta.id) }}">Edit</a>
   <button onclick="window.print()">Print</button>
   <a class="btn" href="{{ url_for('main.report_pdf', analysis_id=meta.id) }}">Download PDF</a>
 </div>

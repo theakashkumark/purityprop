@@ -4,7 +4,7 @@ from flask import Blueprint, Response, abort, current_app, g, render_template, r
 
 from ..models.calculations import  calculate
 from ..models.database import (
-    connect, get_analysis, list_analysis, save_analysis, update_analysis
+    connect, get_analysis, list_analysis, save_analysis, update_analysis, delete_analysis
 )
 from ..views.contents import CALC_PERIOD, DISCLAIMER, LIMITATIONS
 from ..views.formatters import describe_formulas
@@ -32,7 +32,7 @@ DEMO = {
         {"name": "Insurance", "amount": "6000", "frequency": "yearly",
          "is_optional": False, "included": True},
         {"name": "Management charges", "amount": "12000", "frequency": "yearly",
-         "is_optional": True, "included": True},
+         "is_optional": False, "included": True},
     ],
 }
 
@@ -44,7 +44,7 @@ def get_db():
 def close_db(exc=None):
     db = g.pop("db", None)
     if db is not None:
-        db.close
+        db.close()
 
 def parse_edit_id(text):
     text = (text or "").strip()
@@ -161,3 +161,9 @@ def report_pdf(analysis_id):
         mimetype="application/pdf",
         headers={"Content-Disposition": f"attachment; filename=investment_summary_{analysis_id}.pdf"}
     )
+
+@bp.route("/analysis/<int:analysis_id>/delete", methods=["POST"])
+def delete(analysis_id):
+    if not delete_analysis(get_db(), analysis_id):
+        abort(404)
+    return redirect(url_for("main.records"))

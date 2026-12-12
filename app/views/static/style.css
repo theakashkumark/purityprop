@@ -78,3 +78,25 @@ tr.excluded td { color: #8a92a5; text-decoration: line-through; }
   body { background: #fff; }
   section, .card { border-color: #999; break-inside: avoid; }
 }
+
+/* ---------- Row action icons ---------- */
+.row-actions { white-space: nowrap; }
+.row-actions form { display: inline-block; margin: 0; vertical-align: middle; }
+.icon-btn { display: inline-flex; vertical-align: middle; padding: .35rem; margin-right: .25rem; color: #1f5fbf; background: #fff; border: 1px solid #9aa3b5; border-radius: 6px; }
+.icon-btn:hover { background: #eef3fb; border-color: #1f5fbf; }
+.icon-btn.danger { color: #c62828; }
+.icon-btn.danger:hover { background: #fdecea; border-color: #c62828; }
+.records td:nth-child(2) { white-space: nowrap; }
+
+/* ---------- Navigation ---------- */
+nav { max-width: 820px; margin: 1rem auto 0; padding: 0 1rem; display: flex; gap: .75rem; }
+nav a { padding: .5rem 1rem; border: 1px solid #1f5fbf; border-radius: 6px; background: #fff; color: #1f5fbf; font-weight: 600; text-decoration: none; }
+nav a:hover { background: #eef3fb; }
+nav a.active { background: #1f5fbf; color: #fff; }
+
+/* ---------- Records table ---------- */
+.row-actions { white-space: nowrap; }
+
+/* ---------- Wide pages (records table) ---------- */
+body.wide main, body.wide nav { max-width: 1100px; }
+.records th { white-space: nowrap; }

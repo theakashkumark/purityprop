@@ -158,7 +158,7 @@ def list_analysis(conn) -> list[dict]:
         """SELECT id, created_at, updated_at, title, property_type, locality,
                   purchase_price, monthly_rent,
                   annual_gross_yield, annual_net_yield
-           FROM analyses ORDER BY id DESC"""
+           FROM analyses ORDER BY id ASC"""
     ).fetchall()
     result = []
     for r in rows:

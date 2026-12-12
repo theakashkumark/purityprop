@@ -20,7 +20,7 @@
       <option value="yearly" {{ 'selected' if e.get('frequency', 'yearly') == 'yearly' }}>Yearly</option>
     </select>
     <label class="inline"><input type="checkbox" class="opt" name="exp-{{ i }}-optional"
-           {{ 'checked' if e.get('optional') }}> Optional</label>
+           {{ 'checked' if e.get('is_optional') }}> Optional</label>
     <label class="inline"><input type="checkbox" class="inc" name="exp-{{ i }}-included"
            {{ 'checked' if e.get('included', True) }}> Include</label>
     <button type="button" class="remove" title="Remove">&times;</button>
