@@ -1,5 +1,5 @@
 from ..models.entities import PropertyInput
-from .validators import PROPERTY_TYPES, FREQUENCIES, parse_text, parse_decimal, parse_date, parse_expense, parse_bool, ValidationError
+from ..models.validators import PROPERTY_TYPES, FREQUENCIES, parse_text, parse_decimal, parse_date, parse_expense, parse_bool, ValidationError
 
 def build_property_input(data: dict) -> PropertyInput:
     errors = {}

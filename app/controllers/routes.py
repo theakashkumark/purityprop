@@ -10,7 +10,7 @@ from ..views.contents import CALC_PERIOD, DISCLAIMER, LIMITATIONS
 from ..views.formatters import describe_formulas
 from ..views.pdf import build_pdf
 from .intake import build_property_input
-from .validators import PROPERTY_TYPES, ValidationError
+from ..models.validators import PROPERTY_TYPES, ValidationError
 from ..views.charts import build_charts
 
 bp = Blueprint("main",__name__)
@@ -99,7 +99,7 @@ def to_form_values(prop, meta) -> dict:
 def render_form(values, errors=None, demo=False):
     return render_template(
         "form.html", values=values, errors=errors or {},
-        property_types=sorted(PROPERTY_TYPES), demo=demo
+        property_types=PROPERTY_TYPES, demo=demo
     )
 
 def load_or_404(analysis_id):

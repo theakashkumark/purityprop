@@ -1,5 +1,5 @@
 # TODO: input checks (price > 0, rent >= 0, ...)
-from ..models.entities import Expense
+from .entities import Expense
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
