@@ -178,7 +178,7 @@ purityprop/
 - **`Decimal("NaN")` parses without error**, and `NaN < 0` is false, so it passes a "not negative" check.
   The validator rejects non-finite numbers explicitly.
 </details> 
-<br>AI assistance: I used Claude (Anthropic) for design discussions, explanations and code drafts, which I retyped, changed and tested myself.
+AI assistance: I used Claude (Anthropic) for design discussions, explanations and code drafts, which I retyped, changed and tested myself.
 
 ## Author
 
