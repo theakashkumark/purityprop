@@ -131,8 +131,9 @@ purityprop/
 │       ├── templates/           # base, form, results, records
 │       └── static/style.css
 ├── data/                        # purityprop.db is created here
-├── check_calculations.py        # hand-checked calculation examples
-├── db_check.py                  # SQLite round-trip check
+├── tests/
+│   ├── check_calculation.py     # hand-checked calculation examples           
+│   └── check_db.py              # SQLite round-trip check
 ├── requirements.txt
 └── run.py
 ```
