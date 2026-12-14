@@ -6,7 +6,6 @@ from .formatters import describe_formulas, format_currency as format_inr, format
 
 
 def _safe(text: str) -> str:
-    """Built-in PDF fonts are latin-1 only, so swap symbols they can't draw."""
     text = text.replace("₹", "Rs. ").replace("−", "-")
     return text.encode("latin-1", "replace").decode("latin-1")
 

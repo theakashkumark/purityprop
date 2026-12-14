@@ -99,7 +99,7 @@
       datasets: [{ data: charts.yields.data, backgroundColor: charts.yields.colors }]
     },
     options: {
-      indexAxis: "y",                     // this one line makes the bars horizontal
+      indexAxis: "y",                     
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
@@ -124,7 +124,7 @@
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
-        cutout: "60%",                    // the donut hole; 0% would make a plain pie
+        cutout: "60%",                    
         plugins: {
           legend: { position: "right" },
           tooltip: { callbacks: { label: c => (c.parsed / total * 100).toFixed(1) + "% of expenses" } }

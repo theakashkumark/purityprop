@@ -1,4 +1,3 @@
-# TODO: input checks (price > 0, rent >= 0, ...)
 from .entities import Expense
 
 from datetime import date

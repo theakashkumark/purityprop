@@ -36,7 +36,6 @@ investment summary (browser print or PDF).
 | Language | Python 3.10+ |
 | Web | Flask, Jinja2 templates, plain CSS and a little JavaScript |
 | Database | SQLite (standard-library `sqlite3`, no ORM) |
-| Money | `decimal.Decimal` (no floats) |
 | PDF | fpdf2 |
 | Charts | Chart.js (loaded from a CDN) |
 
@@ -155,44 +154,6 @@ purityprop/
 
 </details>
 
-<details>
-<summary><b>Database design</b></summary>
-
-Two tables: `analyses` (one row per analysis, including the results saved with it) and `expenses` (many per
-analysis, linked by `analysis_id` with `ON DELETE CASCADE`).
-
-- **Money is stored as TEXT**, since SQLite has no decimal type and a REAL column would bring back float error.
-  Values are converted back with `Decimal(text)`.
-- A record and its expenses are written in **one transaction**, so a failed save leaves nothing half-written.
-- SQLite leaves foreign keys **off by default**, so every connection runs `PRAGMA foreign_keys = ON`.
-- All SQL uses `?` placeholders, never string formatting.
-- Timestamps are stored in UTC and shown in Indian time.
-
-</details>
-
-## Testing
-
-The calculations are checked against answers **worked out by hand** and cross-checked a second way with exact
-fraction arithmetic, so a pass means the code agrees with independent arithmetic and not just with itself.
-
-```bash
-python check_calculations.py     # hand-checked calculation examples
-python db_check.py               # SQLite: round trip, update, delete cascade, rollback
-```
-
-| # | Scenario (expected values calculated by hand) | Result |
-|---|---|---|
-| 1 | Sample: rent 25,000, price 50,00,000, expenses 60,000 | gross **6.00%**, net **4.80%** |
-| 2 | **Monthly** expense: rent 18,500, price 42,00,000, maintenance 8,400 / month | net income 1,21,200, net **2.89%** |
-| 3 | Mixed frequencies with an **optional** expense: rent 40,000, price 80,00,000 | off: net **5.29%**; on: net **4.54%** |
-| 4 | Expenses larger than rent: rent 25,000, monthly expenses 30,000 + 12,000 | net −2,04,000, **−4.08%** |
-| 5 | No expenses | net equals gross |
-| 6 | Awkward numbers: rent 12,345, price 25,50,000, expenses 4,750 | gross 5.81%, net **5.62%** |
-| 7 | Purchase price of zero | refused with an error |
-
-Examples 3 and 6 also confirm round-half-up display (5.2875 becomes 5.29, 4.5375 becomes 4.54).
-The UI (expense rows, charts, layout) and the text inside the PDF were checked by hand in the browser.
-
 ## Limitations
 
 - **Everything is an assumption.** Rent and expenses are your estimates, and the app does not check whether a rent
@@ -202,15 +163,6 @@ The UI (expense rows, charts, layout) and the text inside the PDF were checked b
 - **No financing and no tax.** Loan interest, income tax on rent and capital gains are not modelled.
 - The PDF uses a built-in font that cannot draw `₹`, so it prints `Rs.`, and it does not include the charts.
 - Built for local desktop use: no user accounts, and the Flask development server is not for deployment.
-
-## Roadmap
-
-- Rent *source* and *date checked* fields, to record where an estimate came from
-- Vacancy allowance and rent-growth inputs, clearly labelled as assumptions
-- Sensitivity table (net yield if rent or expenses move by ±10%)
-- Compare saved records side by side
-- Charts and the `₹` symbol inside the PDF (bundled Unicode font)
-- A full automated test suite (validators, intake, routes, database)
 
 <details>
 <summary><b>What I learned building it</b></summary>
@@ -224,12 +176,8 @@ The UI (expense rows, charts, layout) and the text inside the PDF were checked b
   SQLite put the id in the URL, so pages survive a refresh and can be bookmarked.
 - **`Decimal("NaN")` parses without error**, and `NaN < 0` is false, so it passes a "not negative" check.
   The validator rejects non-finite numbers explicitly.
-
-</details>
-
-The ₹50,00,000 / ₹25,000 / ₹60,000 example is for illustration only and is not real market data.
-
-AI assistance: I used Claude (Anthropic) for design discussions, explanations and code drafts, which I retyped, changed and tested myself.
+</details> 
+<br>AI assistance: I used Claude (Anthropic) for design discussions, explanations and code drafts, which I retyped, changed and tested myself.
 
 ## Author
 

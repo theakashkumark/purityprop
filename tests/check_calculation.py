@@ -1,16 +1,18 @@
 """
-Checks calculate() against answers worked out BY HAND (calculator / paper).
+Checks calculate() against answers worked out BY calculator.
 The expected numbers below were NOT produced by this program, so a pass means
 the code agrees with independent arithmetic.
 
-Run from the project root:  python check_calculations.py
+Run from the project root:  python -m tests.check_calculations.py
 """
 import sys
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal, DivisionByZero
+from decimal import ROUND_HALF_UP, Decimal
 
+from app.controllers.intake import build_property_input
+from app.models.validators import ValidationError
 from app.models.calculations import calculate
-from app.models.entities import Expense, PropertyInput
+from app.models.entities import Expense
 
 passed = failed = 0
 
@@ -26,24 +28,32 @@ def check(label, actual, expected):
 
 
 def pct2(value):
-    """Yield rounded to 2 decimals, half-up, as shown to the user."""
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def make(rent, price, expenses=()):
-    return PropertyInput(
-        property_type="Apartment", locality="Hand-check example",
-        purchase_price=Decimal(price), area_sqft=Decimal("1000"),
-        purchase_date=date(2027, 1, 1), date_is_planned=True,
-        monthly_rent=Decimal(rent), expenses=tuple(expenses),
+    return build_property_input(
+        {"property_type": "Apartment",
+        "locality": "Hand-check example",
+        "purchase_price": Decimal(price),
+        "area_sqft": Decimal("1000"),
+        "purchase_date": date(2027, 1, 1),
+        "date_is_planned": True,
+        "monthly_rent": Decimal(rent),
+        "expenses": tuple(expenses)}
     )
 
 
 def exp(name, amount, frequency="yearly", optional=False, included=True):
-    return Expense(name, Decimal(amount), frequency, optional, included)
+    return {
+        "name":name,
+        "amount":Decimal(amount),
+        "frequency": frequency,
+        "optional": optional,
+        "included": included
+    }
 
 
-# ------------------------------------------------------------------
 print("\nExample 1: the assignment's own sample")
 # gross = 25,000 x 12 = 3,00,000 ; expenses = 30,000 + 12,000 + 6,000 + 12,000 = 60,000
 # net = 3,00,000 - 60,000 = 2,40,000
@@ -58,7 +68,7 @@ check("annual net income", r.annual_net_income, Decimal("240000"))
 check("gross yield", pct2(r.annual_gross_yield), Decimal("6.00"))
 check("net yield", pct2(r.annual_net_yield), Decimal("4.80"))
 
-# ------------------------------------------------------------------
+
 print("\nExample 2: a monthly expense (must be multiplied by 12)")
 # rent 18,500/month, price 42,00,000, maintenance 8,400/month
 # gross = 18,500 x 12 = 2,22,000 ; expenses = 8,400 x 12 = 1,00,800 ; net = 1,21,200
@@ -70,7 +80,7 @@ check("annual net income", r.annual_net_income, Decimal("121200"))
 check("gross yield", pct2(r.annual_gross_yield), Decimal("5.29"))
 check("net yield", pct2(r.annual_net_yield), Decimal("2.89"))
 
-# ------------------------------------------------------------------
+
 print("\nExample 3: mixed monthly/yearly, with an optional expense switched OFF then ON")
 # rent 40,000, price 80,00,000
 # counted expenses: maintenance 2,500/month = 30,000 ; property tax 18,000 ; insurance 9,000  -> 57,000
@@ -90,7 +100,7 @@ check("ON : annual expenses", on.annual_expenses, Decimal("117000"))
 check("ON : annual net income", on.annual_net_income, Decimal("363000"))
 check("ON : net yield (4.5375 rounds half up)", pct2(on.annual_net_yield), Decimal("4.54"))
 
-# ------------------------------------------------------------------
+
 print("\nExample 4: expenses larger than rent (a loss, so net yield is negative)")
 # rent 25,000, price 50,00,000 ; monthly expenses 30,000 + 12,000
 # gross = 3,00,000 -> 6.00% ; expenses = (30,000 + 12,000) x 12 = 5,04,000
@@ -102,7 +112,7 @@ check("annual net income", r.annual_net_income, Decimal("-204000"))
 check("gross yield is unaffected", pct2(r.annual_gross_yield), Decimal("6.00"))
 check("net yield is negative", pct2(r.annual_net_yield), Decimal("-4.08"))
 
-# ------------------------------------------------------------------
+
 print("\nExample 5: no expenses (net must equal gross)")
 # rent 15,000, price 30,00,000: gross = 1,80,000 -> 6.00% ; net = 1,80,000 -> 6.00%
 r = calculate(make("15000", "3000000"))
@@ -110,7 +120,7 @@ check("annual expenses", r.annual_expenses, Decimal("0"))
 check("net income equals gross income", r.annual_net_income, r.annual_gross_income)
 check("net yield", pct2(r.annual_net_yield), Decimal("6.00"))
 
-# ------------------------------------------------------------------
+
 print("\nExample 6: awkward numbers (nothing rounds nicely)")
 # rent 12,345, price 25,50,000, property tax 3,600/yr, insurance 1,150/yr
 # gross = 12,345 x 12 = 1,48,140 ; yield = 1,48,140 / 25,50,000 = 5.80941% -> 5.81
@@ -123,14 +133,13 @@ check("net yield", pct2(r.annual_net_yield), Decimal("5.62"))
 # rounding belongs to display only: the stored value keeps full precision
 check("full precision is kept (4 dp)", r.annual_gross_yield.quantize(Decimal("0.0001")), Decimal("5.8094"))
 
-# ------------------------------------------------------------------
+
 print("\nExample 7: a purchase price of zero must be refused (it is a divisor)")
 try:
     calculate(make("25000", "0"))
     check("zero price raises ValueError", "no error", "ValueError")
-except DivisionByZero:
+except ValidationError:
     check("zero price raises ValueError", "ValueError", "ValueError")
 
-# ------------------------------------------------------------------
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

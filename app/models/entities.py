@@ -1,4 +1,3 @@
-# TODO: dataclasses PropertyInput, ExpenseItem, YieldResult
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -7,18 +6,16 @@ from decimal import Decimal
 class Expense:
     name: str
     amount: Decimal
-    frequency: str  # e.g., 'monthly', 'yearly'
+    frequency: str
     is_optional: bool = False
-    included: bool = True  # Whether the expense is included in calculations
+    included: bool = True
 
     @property
     def annual_amount(self) -> Decimal:
         if self.frequency == 'monthly':
             return self.amount * 12
         elif self.frequency == 'yearly':
-            return self.amount  # Assuming yearly if not monthly
-        else:
-            raise ValueError("Frequency must be 'monthly' or 'yearly'")
+            return self.amount
         
 @dataclass
 class PropertyInput:
@@ -29,7 +26,7 @@ class PropertyInput:
     purchase_date: date
     date_is_planned: bool
     monthly_rent: Decimal
-    expenses: tuple[Expense, ...] = () # A tuple of Expense objects
+    expenses: tuple[Expense, ...] = ()
 
 @dataclass
 class YieldResult:
@@ -40,5 +37,5 @@ class YieldResult:
     annual_net_income: Decimal
     annual_gross_yield: Decimal
     annual_net_yield: Decimal
-    included_expenses: tuple[Expense, ...] # Expenses included in the yield calculation
-    excluded_expenses: tuple[Expense, ...] # Expenses excluded from the yield calculation
+    included_expenses: tuple[Expense, ...]
+    excluded_expenses: tuple[Expense, ...]

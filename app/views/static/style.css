@@ -9,20 +9,20 @@ fieldset {
   background: #fff;
   border: 1px solid #d9dde5;
   border-radius: 8px;
-  margin: 0 0 1rem;          /* removes the browser's default 2px side offset */
+  margin: 0 0 1rem;      
   padding: 1rem;
   min-width: 0;
 }
 legend {
-  float: left;               /* pulls the title inside the box instead of on the border */
+  float: left;
   width: 100%;
   padding: 0;
   margin: 0 0 .75rem;
   font-size: 1.1rem;
   font-weight: 700;
 }
-legend + * { clear: both; }  /* whatever follows the title starts below it */
-fieldset > small { display: block; margin-top: .75rem; }   /* hint on its own line */
+legend + * { clear: both; }
+fieldset > small { display: block; margin-top: .75rem; }
 
 label { display: block; margin-bottom: .75rem; font-weight: 600; }
 label.inline { display: inline-block; font-weight: 400; margin: 0 .5rem; }
@@ -39,7 +39,7 @@ small, .note { color: #5b6477; font-weight: 400; }
 
 /* ---------- Expense rows ---------- */
 .expense-row { display: grid; grid-template-columns: 2fr 1.2fr 1fr auto auto auto; gap: .5rem; align-items: center; margin-bottom: .5rem; }
-.expense-row label.inline { margin: 0; white-space: nowrap; }   /* keeps checkboxes aligned with the inputs */
+.expense-row label.inline { margin: 0; white-space: nowrap; }
 .expense-row .err { grid-column: 1 / -1; }
 
 /* ---------- Buttons ---------- */
@@ -67,8 +67,8 @@ tr.excluded td { color: #8a92a5; text-decoration: line-through; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
-  .cards { grid-template-columns: 1fr; }                 /* gross and net stack */
-  .expense-row { grid-template-columns: 1fr 1fr; }       /* two columns instead of six */
+  .cards { grid-template-columns: 1fr; }                
+  .expense-row { grid-template-columns: 1fr 1fr; }      
   .actions { flex-wrap: wrap; }
 }
 
